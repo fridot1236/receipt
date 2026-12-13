@@ -96,6 +96,7 @@ const meta=()=>[...document.querySelectorAll('.meta span')];
 const labels=()=>[...document.querySelectorAll('.sig .lb')];
 const q=s=>document.querySelector(s);
 const KEY='fridot-receipts';
+const SHEET_URL='https://script.google.com/macros/s/AKfycby0Q2snq4VAwiPUyB0VCz1g9gl36ybGWVgtrCVPfftrxaELxSR-c4hyvS1cVUkAzyrtmA/exec';
 const getAll=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 function collect(){const m=meta();let total=0;const its=[...box.children].map(r=>{const a=parseFloat(r.querySelector('input').value)||0;total+=a;return[r.querySelector('.n').textContent.trim(),a]});
 return{company:q('h1').textContent.trim(),title:q('.sub').textContent.trim(),no:m[0].textContent.trim(),date:m[1].textContent.trim(),creator:m[2].textContent.trim(),project:m[3].textContent.trim(),items:its,total:Math.round(total*100)/100,labels:labels().map(l=>l.textContent.trim()),sigs:sigs.map(s=>s.has()?s.c.toDataURL('image/png'):''),foot:q('.foot').textContent.trim(),at:Date.now()}}
@@ -105,7 +106,7 @@ function render(){const docs=Object.values(getAll()).sort((a,b)=>b.at-a.at);list
 for(const d of docs){const r=document.createElement('div');r.className='ir';r.innerHTML='<div class="a"><b></b><span></span></div><span class="t"></span><button>Open</button>';r.querySelector('b').textContent=(d.no||'')+' · '+(d.creator||'');r.querySelector('.a span').textContent=(d.date||'')+(d.sigs&&d.sigs.some(Boolean)?' · signed':'');r.querySelector('.t').textContent=fmt(+d.total||0);r.querySelector('button').onclick=()=>load(d);list.appendChild(r)}}
 document.getElementById('new').onclick=()=>{const m=meta();const n=m[0].textContent.match(/^(.*?)(\d+)$/);if(n)m[0].textContent=n[1]+String(+n[2]+1).padStart(n[2].length,'0');sigs.forEach(s=>s.clear());st.textContent='New receipt'};
 document.getElementById('print').onclick=()=>window.print();
-document.getElementById('submit').onclick=()=>{const d=collect();const id=d.no||('r'+d.at);const all=getAll();all[id]=d;try{localStorage.setItem(KEY,JSON.stringify(all));st.textContent='Saved ✓ '+d.no;render()}catch(e){st.textContent='Could not save (storage full?)'}};
+document.getElementById('submit').onclick=()=>{const d=collect();const id=d.no||('r'+d.at);const all=getAll();all[id]=d;try{localStorage.setItem(KEY,JSON.stringify(all));render()}catch(e){}st.textContent='Sending…';fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({},d,{sigs:d.sigs.map(Boolean)}))}).then(()=>{st.textContent='Submitted ✓ '+d.no}).catch(()=>{st.textContent='Saved here, but could not send. Check internet.'})};
 render();
 }
 </script>
