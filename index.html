@@ -6,7 +6,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e9e6df,#16141a);--card:light-dark(#fff,#221f27);--ink:light-dark(#17151a,#f2f0f4);--mute:light-dark(#6b6670,#a39dab);--line:light-dark(#d9d5ce,#3a3541);--acc:#e8541c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:24px 14px}
-[contenteditable]{outline:none;border-radius:4px}[contenteditable]:hover,[contenteditable]:focus{background:light-dark(#fff4ec,#3a2a22)}
+[contenteditable]{outline:none;border-radius:4px}[contenteditable=true]:hover,[contenteditable=true]:focus{background:light-dark(#fff4ec,#3a2a22)}
 input{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:4px;width:6.5em;text-align:right;padding:2px 4px}
 input:hover,input:focus{border-color:var(--line);outline:none}
 button{font:inherit;cursor:pointer;border:0;background:none;color:var(--mute);min-height:32px}
@@ -31,16 +31,14 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;text-align:cent
 .sig .clr{font-size:11px;min-height:28px;color:var(--acc)}
 .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
 .sub-btn{background:var(--acc);color:#fff;font-weight:600;padding:0 20px;min-height:44px;border-radius:6px}
+.sub-btn:disabled{opacity:.5;cursor:default}
 .new-btn{border:1px solid var(--line);color:var(--ink);padding:0 14px;min-height:44px;border-radius:6px}
 #st{font-size:12px;color:var(--mute)}
-.idx{max-width:380px;margin:22px auto 0}
-.idx h2{font-size:16px;margin:0 0 8px}
-.ir{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:13px}
-.ir .a{flex:1}.ir .a b{display:block;font-size:14px}.ir .t{font-weight:700}
-.ir button{color:var(--acc);font-size:13px}
-.empty{font-size:13px;color:var(--mute)}
+.share{max-width:380px;margin:12px auto 0;display:flex;gap:8px}.share input{flex:1;width:auto;text-align:left;border:1px solid var(--line);padding:0 10px;min-height:44px;font-size:14px}
+.share[hidden]{display:none}
+.off canvas{cursor:default}
 .hint{max-width:380px;margin:12px auto 0;font-size:12px;color:var(--mute);text-align:center}
-@media print{:root{color-scheme:light}body{background:#fff;padding:0}.r{box-shadow:none}.hint,.add,.x,.clr,.act,.idx{display:none!important}.sig canvas{background:none}}
+@media print{:root{color-scheme:light}body{background:#fff;padding:0}.r{box-shadow:none}.hint,.add,.x,.clr,.act,.share{display:none!important}.sig canvas{background:none}}
 </style></head><body>
 <div class="r">
 <h1 contenteditable>Fridot Limited</h1>
@@ -57,10 +55,10 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;text-align:cent
 <div class="words" id="words"></div>
 <div class="sig"><div><canvas aria-label="Draw signature: received by"></canvas><div class="lb" contenteditable>Received by</div><button class="clr">Clear</button></div><div><canvas aria-label="Draw signature: authorized"></canvas><div class="lb" contenteditable>Authorized signature</div><button class="clr">Clear</button></div></div>
 <div class="foot" contenteditable>Thank you!</div>
-<div class="act"><button class="sub-btn" id="submit">Submit</button><button class="new-btn" id="print">Print / PDF</button><button class="new-btn" id="new">New</button><span id="st"></span></div>
+<div class="act"><button class="sub-btn" id="submit">Sign &amp; get link</button><button class="new-btn" id="print">Print / PDF</button><button class="new-btn" id="new">New</button><span id="st"></span></div>
 </div>
-<section class="idx"><h2>Saved receipts</h2><div id="list"></div></section>
-<p class="hint">Click any text or amount to edit. Draw signatures in the boxes. Submit saves in this browser. Total updates automatically (BDT).</p>
+<div class="share" id="share" hidden><input id="lnk" readonly aria-label="Link for the creator"><button class="sub-btn" id="copy">Copy link</button></div>
+<p class="hint" id="hint">Fill in the receipt, sign as Authorized, then press “Sign &amp; get link” and send the link to the creator.</p>
 <script>
 {
 const items=[["Video – realme “Own Your Game” collaboration",1900,1],["Revision 1",0],["Revision 2",0],["Revision 3",600],["Revision 4",600]];
@@ -83,7 +81,7 @@ const S={c,img:null};sigs.push(S);
 const size=()=>{const r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;x.setTransform(r,0,0,r,0,0);redraw()};
 const redraw=()=>{x.clearRect(0,0,c.width,c.height);if(S.img)x.drawImage(S.img,0,0,c.clientWidth,c.clientHeight);x.strokeStyle='#1b3fa0';x.lineWidth=2.2;x.lineCap=x.lineJoin='round';for(const s of strokes){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.length==1)x.lineTo(s[0][0]+.1,s[0][1]);x.stroke()}};
 const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()});
+c.addEventListener('pointerdown',e=>{if(S.locked)return;drawing=true;c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()});
 c.addEventListener('pointermove',e=>{if(!drawing)return;cur.push(pt(e));redraw()});
 const end=()=>{drawing=false};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 S.clear=()=>{strokes=[];S.img=null;redraw()};S.has=()=>strokes.length>0||!!S.img;
@@ -91,23 +89,42 @@ S.set=u=>{S.clear();if(!u)return;const im=new Image();im.onload=()=>{S.img=im;re
 wrap.querySelector('.clr').onclick=S.clear;
 const sigRO=new ResizeObserver(size);sigRO.observe(c);
 }
-const st=document.getElementById('st'),list=document.getElementById('list');
+const st=document.getElementById('st'),q=s=>document.querySelector(s);
 const meta=()=>[...document.querySelectorAll('.meta span')];
-const labels=()=>[...document.querySelectorAll('.sig .lb')];
-const q=s=>document.querySelector(s);
-const KEY='fridot-receipts';
 const SHEET_URL='https://script.google.com/macros/s/AKfycby0Q2snq4VAwiPUyB0VCz1g9gl36ybGWVgtrCVPfftrxaELxSR-c4hyvS1cVUkAzyrtmA/exec';
-const getAll=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const btn=document.getElementById('submit'),hint=document.getElementById('hint');
+const [RECV,AUTH]=sigs;
+const lock=S=>{S.locked=true;S.c.parentElement.classList.add('off');S.c.parentElement.querySelector('.clr').hidden=true};
+const exp=S=>{if(!S.has())return'';const o=document.createElement('canvas');o.width=S.c.clientWidth;o.height=S.c.clientHeight;o.getContext('2d').drawImage(S.c,0,0,o.width,o.height);return o.toDataURL('image/png')};
 function collect(){const m=meta();let total=0;const its=[...box.children].map(r=>{const a=parseFloat(r.querySelector('input').value)||0;total+=a;return[r.querySelector('.n').textContent.trim(),a]});
-return{company:q('h1').textContent.trim(),title:q('.sub').textContent.trim(),no:m[0].textContent.trim(),date:m[1].textContent.trim(),creator:m[2].textContent.trim(),project:m[3].textContent.trim(),items:its,total:Math.round(total*100)/100,labels:labels().map(l=>l.textContent.trim()),sigs:sigs.map(s=>s.has()?s.c.toDataURL('image/png'):''),foot:q('.foot').textContent.trim(),at:Date.now()}}
+return{company:q('h1').textContent.trim(),title:q('.sub').textContent.trim(),no:m[0].textContent.trim(),date:m[1].textContent.trim(),creator:m[2].textContent.trim(),project:m[3].textContent.trim(),items:its,total:Math.round(total*100)/100,labels:[...document.querySelectorAll('.sig .lb')].map(l=>l.textContent.trim()),foot:q('.foot').textContent.trim()}}
+function readOnly(){document.querySelectorAll('[contenteditable]').forEach(e=>e.contentEditable='false');box.querySelectorAll('input').forEach(i=>i.disabled=true);box.querySelectorAll('.x').forEach(x=>x.hidden=true);q('.add').hidden=true;document.getElementById('new').hidden=true}
 function load(d){q('h1').textContent=d.company||'';q('.sub').textContent=d.title||'';const m=meta();[d.no,d.date,d.creator,d.project].forEach((v,i)=>m[i].textContent=v||'');
-box.innerHTML='';(d.items||[]).forEach((it,i)=>row(it[0],it[1],i==0));calc();labels().forEach((l,i)=>{if(d.labels&&d.labels[i])l.textContent=d.labels[i]});sigs.forEach((s,i)=>s.set(d.sigs&&d.sigs[i]));q('.foot').textContent=d.foot||'';window.scrollTo({top:0,behavior:'smooth'});st.textContent='Opened '+(d.no||'')}
-function render(){const docs=Object.values(getAll()).sort((a,b)=>b.at-a.at);list.innerHTML='';if(!docs.length){list.innerHTML='<p class="empty">No saved receipts yet. Press Submit to save one.</p>';return}
-for(const d of docs){const r=document.createElement('div');r.className='ir';r.innerHTML='<div class="a"><b></b><span></span></div><span class="t"></span><button>Open</button>';r.querySelector('b').textContent=(d.no||'')+' · '+(d.creator||'');r.querySelector('.a span').textContent=(d.date||'')+(d.sigs&&d.sigs.some(Boolean)?' · signed':'');r.querySelector('.t').textContent=fmt(+d.total||0);r.querySelector('button').onclick=()=>load(d);list.appendChild(r)}}
-document.getElementById('new').onclick=()=>{const m=meta();const n=m[0].textContent.match(/^(.*?)(\d+)$/);if(n)m[0].textContent=n[1]+String(+n[2]+1).padStart(n[2].length,'0');sigs.forEach(s=>s.clear());st.textContent='New receipt'};
+box.innerHTML='';(d.items||[]).forEach((it,i)=>row(it[0],it[1],i==0));calc();[...document.querySelectorAll('.sig .lb')].forEach((l,i)=>{if(d.labels&&d.labels[i])l.textContent=d.labels[i]});q('.foot').textContent=d.foot||'';(d.sigs||[]).forEach((u,i)=>sigs[i].set(u))}
+const post=b=>fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json());
 document.getElementById('print').onclick=()=>window.print();
-document.getElementById('submit').onclick=()=>{const d=collect();const id=d.no||('r'+d.at);const all=getAll();all[id]=d;try{localStorage.setItem(KEY,JSON.stringify(all));render()}catch(e){}st.textContent='Sending…';fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({},d,{sigs:d.sigs.map(Boolean)}))}).then(()=>{st.textContent='Submitted ✓ '+d.no}).catch(()=>{st.textContent='Saved here, but could not send. Check internet.'})};
-render();
+document.getElementById('copy').onclick=async()=>{const l=document.getElementById('lnk');try{await navigator.clipboard.writeText(l.value);st.textContent='Link copied ✓'}catch(e){l.select();st.textContent='Press Ctrl+C to copy'}};
+const id=new URLSearchParams(location.search).get('id');
+if(!id){
+lock(RECV);
+document.getElementById('new').onclick=()=>{const m=meta();const n=m[0].textContent.match(/^(.*?)(\d+)$/);if(n)m[0].textContent=n[1]+String(+n[2]+1).padStart(n[2].length,'0');AUTH.clear();document.getElementById('share').hidden=true;btn.disabled=false;st.textContent='New receipt'};
+btn.onclick=async()=>{if(!AUTH.has()){st.textContent='Please sign as Authorized first';return}
+const nid=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);const d=collect();d.authSig=exp(AUTH);
+btn.disabled=true;st.textContent='Saving…';
+try{const r=await post({action:'create',id:nid,data:d});if(!r.ok)throw new Error(r.error||'error');
+const l=location.origin+location.pathname+'?id='+nid;document.getElementById('lnk').value=l;document.getElementById('share').hidden=false;st.textContent='Saved ✓ Send this link';hint.textContent='The creator opens the link, signs “Received by” and submits. It will show as Signed in your Google Sheet.'}
+catch(e){btn.disabled=false;st.textContent='Could not save. Check internet and try again.'}};
+}else{
+readOnly();lock(AUTH);btn.textContent='Sign & Submit';btn.disabled=true;st.textContent='Loading…';hint.textContent='Please check the receipt, sign in “Received by” and press Sign & Submit.';
+fetch(SHEET_URL+'?id='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{if(d.error){st.textContent='Receipt not found';return}
+load(d);readOnly();
+if(d.status==='Signed'){lock(RECV);btn.hidden=true;st.textContent='Signed ✓';hint.textContent='This receipt is signed by both sides. You can Print / PDF it.'}
+else{btn.disabled=false;st.textContent=''}}).catch(()=>{st.textContent='Could not load. Check internet and reload.'});
+btn.onclick=async()=>{if(!RECV.has()){st.textContent='Please sign in “Received by” first';return}
+btn.disabled=true;st.textContent='Submitting…';
+try{const r=await post({action:'sign',id,sig:exp(RECV)});if(!r.ok)throw new Error(r.error);lock(RECV);btn.hidden=true;st.textContent='Submitted ✓ Thank you';hint.textContent='Done. You can Print / PDF this receipt.'}
+catch(e){btn.disabled=false;st.textContent=(e.message==='already signed'?'Already signed':'Could not submit. Try again.')}};
+}
 }
 </script>
 </body></html>
