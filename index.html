@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fridot Limited money receipt</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#16141a);--card:light-dark(#fff,#221f27);--ink:light-dark(#17151a,#f2f0f4);--mute:light-dark(#6b6670,#a39dab);--line:light-dark(#d9d5ce,#3a3541);--acc:#e8541c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:24px 14px}
+[contenteditable]{outline:none;border-radius:4px}[contenteditable]:hover,[contenteditable]:focus{background:light-dark(#fff4ec,#3a2a22)}
+input{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:4px;width:6.5em;text-align:right;padding:2px 4px}
+input:hover,input:focus{border-color:var(--line);outline:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:var(--mute);min-height:32px}
+button:focus-visible{outline:2px solid var(--acc)}
+.r{max-width:380px;margin:0 auto;background:var(--card);padding:26px 22px 20px;border-radius:6px;box-shadow:0 10px 30px #0002}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;text-align:center;line-height:1.1}
+.sub{text-align:center;color:var(--mute);font-size:13px;margin:4px 0 14px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;border-block:1px dashed var(--line);padding:10px 0}
+.meta b{color:var(--mute);font-weight:400}.meta span{text-align:right}
+.it{margin:12px 0 0}
+.row{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:14px}
+.row .n{flex:1}.row .x{opacity:0;width:28px}.row:hover .x,.row .x:focus{opacity:1}
+.main{font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:10px;padding-top:10px;font-weight:800;font-size:20px}
+.words{font-size:12px;color:var(--mute);margin-top:2px}
+.add{font-size:13px;color:var(--acc)}
+.foot{text-align:center;font-size:12px;color:var(--mute);margin-top:18px;border-top:1px dashed var(--line);padding-top:12px}
+.sig{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:12px;color:var(--mute)}
+.sig>div{width:48%;text-align:center}
+.sig canvas{display:block;width:100%;height:80px;border-bottom:1px solid var(--ink);touch-action:none;cursor:crosshair;background:light-dark(#fafaf7,#2a2630);border-radius:4px 4px 0 0}
+.sig .lb{padding-top:4px}
+.sig .clr{font-size:11px;min-height:28px;color:var(--acc)}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.sub-btn{background:var(--acc);color:#fff;font-weight:600;padding:0 20px;min-height:44px;border-radius:6px}
+.new-btn{border:1px solid var(--line);color:var(--ink);padding:0 14px;min-height:44px;border-radius:6px}
+#st{font-size:12px;color:var(--mute)}
+.idx{max-width:380px;margin:22px auto 0}
+.idx h2{font-size:16px;margin:0 0 8px}
+.ir{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:13px}
+.ir .a{flex:1}.ir .a b{display:block;font-size:14px}.ir .t{font-weight:700}
+.ir button{color:var(--acc);font-size:13px}
+.empty{font-size:13px;color:var(--mute)}
+.hint{max-width:380px;margin:12px auto 0;font-size:12px;color:var(--mute);text-align:center}
+@media print{:root{color-scheme:light}body{background:#fff;padding:0}.r{box-shadow:none}.hint,.add,.x,.clr,.act,.idx{display:none!important}.sig canvas{background:none}}
+</style></head><body>
+<div class="r">
+<h1 contenteditable>Fridot Limited</h1>
+<div class="sub" contenteditable>Money Receipt</div>
+<div class="meta">
+<b>Receipt No.</b><span contenteditable>FL-0027</span>
+<b>Date</b><span contenteditable>13 Dec 2026</span>
+<b>Creator</b><span contenteditable>Mushfiq Gaming</span>
+<b>Project</b><span contenteditable>realme Collaboration – "Own Your Game"</span>
+</div>
+<div class="it" id="items"></div>
+<button class="add" id="add">+ Add line</button>
+<div class="tot"><span>Total</span><span id="total"></span></div>
+<div class="words" id="words"></div>
+<div class="sig"><div><canvas aria-label="Draw signature: received by"></canvas><div class="lb" contenteditable>Received by</div><button class="clr">Clear</button></div><div><canvas aria-label="Draw signature: authorized"></canvas><div class="lb" contenteditable>Authorized signature</div><button class="clr">Clear</button></div></div>
+<div class="foot" contenteditable>Thank you!</div>
+<div class="act"><button class="sub-btn" id="submit">Submit</button><button class="new-btn" id="print">Print / PDF</button><button class="new-btn" id="new">New</button><span id="st"></span></div>
+</div>
+<section class="idx"><h2>Saved receipts</h2><div id="list"></div></section>
+<p class="hint">Click any text or amount to edit. Draw signatures in the boxes. Submit saves in this browser. Total updates automatically (BDT).</p>
+<script>
+{
+const items=[["Video – realme “Own Your Game” collaboration",1900,1],["Revision 1",0],["Revision 2",0],["Revision 3",600],["Revision 4",600]];
+const box=document.getElementById('items'),tot=document.getElementById('total'),wd=document.getElementById('words');
+const fmt=n=>'৳ '+n.toLocaleString('en-IN');
+const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const w2=n=>n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');
+const w3=n=>(n>=100?ones[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+w2(n%100);
+function words(n){if(!n)return'Zero';let s='';const p=[[10000000,'Crore'],[100000,'Lakh'],[1000,'Thousand']];for(const[v,l]of p){if(n>=v){s+=w3(Math.floor(n/v))+' '+l+' ';n%=v}}return(s+w3(n)).trim()}
+function row(t,a,m){const d=document.createElement('div');d.className='row'+(m?' main':'');d.innerHTML='<span class="n" contenteditable></span><input type="number" min="0" step="1" inputmode="decimal" aria-label="Amount"><button class="x" aria-label="Remove line">✕</button>';d.querySelector('.n').textContent=t;d.querySelector('input').value=a;d.querySelector('.x').onclick=()=>{d.remove();calc()};box.appendChild(d)}
+function calc(){let s=0;for(const i of box.querySelectorAll('input'))s+=Math.round((parseFloat(i.value)||0)*100);s/=100;tot.textContent=fmt(s);wd.textContent='In words: '+words(Math.floor(s))+' Taka only'}
+items.forEach(i=>row(...i));
+box.addEventListener('input',calc);
+document.getElementById('add').onclick=()=>{row('Revision '+(box.children.length),0);calc()};
+calc();
+const sigs=[];
+for(const wrap of document.querySelectorAll('.sig>div')){
+const c=wrap.querySelector('canvas'),x=c.getContext('2d');let drawing=false,strokes=[],cur=null;
+const S={c,img:null};sigs.push(S);
+const size=()=>{const r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;x.setTransform(r,0,0,r,0,0);redraw()};
+const redraw=()=>{x.clearRect(0,0,c.width,c.height);if(S.img)x.drawImage(S.img,0,0,c.clientWidth,c.clientHeight);x.strokeStyle='#1b3fa0';x.lineWidth=2.2;x.lineCap=x.lineJoin='round';for(const s of strokes){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.length==1)x.lineTo(s[0][0]+.1,s[0][1]);x.stroke()}};
+const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()});
+c.addEventListener('pointermove',e=>{if(!drawing)return;cur.push(pt(e));redraw()});
+const end=()=>{drawing=false};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+S.clear=()=>{strokes=[];S.img=null;redraw()};S.has=()=>strokes.length>0||!!S.img;
+S.set=u=>{S.clear();if(!u)return;const im=new Image();im.onload=()=>{S.img=im;redraw()};im.src=u};
+wrap.querySelector('.clr').onclick=S.clear;
+const sigRO=new ResizeObserver(size);sigRO.observe(c);
+}
+const st=document.getElementById('st'),list=document.getElementById('list');
+const meta=()=>[...document.querySelectorAll('.meta span')];
+const labels=()=>[...document.querySelectorAll('.sig .lb')];
+const q=s=>document.querySelector(s);
+const KEY='fridot-receipts';
+const getAll=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+function collect(){const m=meta();let total=0;const its=[...box.children].map(r=>{const a=parseFloat(r.querySelector('input').value)||0;total+=a;return[r.querySelector('.n').textContent.trim(),a]});
+return{company:q('h1').textContent.trim(),title:q('.sub').textContent.trim(),no:m[0].textContent.trim(),date:m[1].textContent.trim(),creator:m[2].textContent.trim(),project:m[3].textContent.trim(),items:its,total:Math.round(total*100)/100,labels:labels().map(l=>l.textContent.trim()),sigs:sigs.map(s=>s.has()?s.c.toDataURL('image/png'):''),foot:q('.foot').textContent.trim(),at:Date.now()}}
+function load(d){q('h1').textContent=d.company||'';q('.sub').textContent=d.title||'';const m=meta();[d.no,d.date,d.creator,d.project].forEach((v,i)=>m[i].textContent=v||'');
+box.innerHTML='';(d.items||[]).forEach((it,i)=>row(it[0],it[1],i==0));calc();labels().forEach((l,i)=>{if(d.labels&&d.labels[i])l.textContent=d.labels[i]});sigs.forEach((s,i)=>s.set(d.sigs&&d.sigs[i]));q('.foot').textContent=d.foot||'';window.scrollTo({top:0,behavior:'smooth'});st.textContent='Opened '+(d.no||'')}
+function render(){const docs=Object.values(getAll()).sort((a,b)=>b.at-a.at);list.innerHTML='';if(!docs.length){list.innerHTML='<p class="empty">No saved receipts yet. Press Submit to save one.</p>';return}
+for(const d of docs){const r=document.createElement('div');r.className='ir';r.innerHTML='<div class="a"><b></b><span></span></div><span class="t"></span><button>Open</button>';r.querySelector('b').textContent=(d.no||'')+' · '+(d.creator||'');r.querySelector('.a span').textContent=(d.date||'')+(d.sigs&&d.sigs.some(Boolean)?' · signed':'');r.querySelector('.t').textContent=fmt(+d.total||0);r.querySelector('button').onclick=()=>load(d);list.appendChild(r)}}
+document.getElementById('new').onclick=()=>{const m=meta();const n=m[0].textContent.match(/^(.*?)(\d+)$/);if(n)m[0].textContent=n[1]+String(+n[2]+1).padStart(n[2].length,'0');sigs.forEach(s=>s.clear());st.textContent='New receipt'};
+document.getElementById('print').onclick=()=>window.print();
+document.getElementById('submit').onclick=()=>{const d=collect();const id=d.no||('r'+d.at);const all=getAll();all[id]=d;try{localStorage.setItem(KEY,JSON.stringify(all));st.textContent='Saved ✓ '+d.no;render()}catch(e){st.textContent='Could not save (storage full?)'}};
+render();
+}
+</script>
+</body></html>
